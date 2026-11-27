@@ -1,9 +1,12 @@
+"""Gravity, wall bounces and elastic bubble-to-bubble collisions."""
+
 import math
 
 from settings import WIDTH, GRAVITY, WALL_BOUNCE, COLLISION_BOUNCE
 
 
 def update_bubbles(bubbles, dt=1.0):
+    """Move every bubble, then resolve pairs that overlap."""
     for b in bubbles:
         b.vy += GRAVITY * dt
         b.x += b.vx * dt
@@ -22,6 +25,7 @@ def update_bubbles(bubbles, dt=1.0):
 
 
 def collide(a, b):
+    """Separate two overlapping bubbles and exchange their velocity."""
     dx = b.x - a.x
     dy = b.y - a.y
     reach = a.radius + b.radius

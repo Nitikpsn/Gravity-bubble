@@ -12,7 +12,6 @@ from settings import POP_DURATION, POP_SAMPLE_RATE, POP_VOLUME
 _pops = []
 _ready = False
 
-
 def _build_pop(base_frequency):
     count = int(POP_SAMPLE_RATE * POP_DURATION)
     phase = 0.0
@@ -39,7 +38,7 @@ def init():
     """Set up the mixer and pop samples. Safe to call more than once."""
     global _ready
     if _ready:
-        return
+        return 
     _ready = True
 
     try:
@@ -52,8 +51,6 @@ def init():
             pop.set_volume(POP_VOLUME)
             _pops.append(pop)
     except Exception:
-        # No audio device (or audio unavailable in this browser session):
-        # the game stays fully playable without sound.
         _pops.clear()
 
 
