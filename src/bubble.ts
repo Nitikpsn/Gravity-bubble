@@ -2,6 +2,7 @@ import { pixelCircle, pixelRect, toView, viewRadius } from "./pixelart.js";
 import { pick, randFloat, randInt } from "./random.js";
 import {
   BUBBLE_PALETTES,
+  CLICK_SLOP,
   FACE_COLOR,
   HEIGHT,
   MAX_DRIFT,
@@ -16,6 +17,39 @@ import {
 
 const BLINK_PERIOD = 260;
 const BLINK_LENGTH = 8;
+
+// A bubble body never changes after spawning. Caching one small sprite per
+// size/colour keeps the render loop to a single drawImage per bubble instead
+// of three full pixel circles (~100 fillRect calls) every frame.
+const spriteCache = new Map<string, HTMLCanvasElement>();
+
+function bodySprite(radius: number, palette: Palette): HTMLCanvasElement {
+  const key = `${radius}|${palette[0].join(",")}|${palette[1].join(",")}|${palette[2].join(",")}`;
+  const cached = spriteCache.get(key);
+  if (cached) {
+    return cached;
+  }
+
+  const view = viewRadius(radius);
+  const size = view * 2 + 3;
+  const sprite = document.createElement("canvas");
+  sprite.width = size;
+  sprite.height = size;
+  const sc = sprite.getContext("2d")!;
+  const center = Math.floor(size / 2);
+  const [base, shade, light] = palette;
+
+  pixelCircle(sc, OUTLINE_COLOR, center, center, view);
+  pixelCircle(sc, shade, center, center, view - 1);
+  pixelCircle(sc, base, center - 1, center - 1, view - 2);
+  const shineX = center - Math.floor(view / 2);
+  const shineY = center - Math.floor(view / 2);
+  pixelRect(sc, light, shineX, shineY, 3, 1);
+  pixelRect(sc, light, shineX - 1, shineY + 1, 1, 1);
+
+  spriteCache.set(key, sprite);
+  return sprite;
+}
 
 export interface Point {
   x: number;
@@ -48,18 +82,11 @@ export class Bubble {
   draw(ctx: CanvasRenderingContext2D, pointer: Point | null): void {
     const x = toView(this.x);
     const y = toView(this.y);
-    const radius = viewRadius(this.radius);
-    const [base, shade, light] = this.palette;
+    const sprite = bodySprite(this.radius, this.palette);
+    const center = Math.floor(sprite.width / 2);
+    ctx.drawImage(sprite, x - center, y - center);
 
-    pixelCircle(ctx, OUTLINE_COLOR, x, y, radius);
-    pixelCircle(ctx, shade, x, y, radius - 1);
-    pixelCircle(ctx, base, x - 1, y - 1, radius - 2);
-    const shineX = x - Math.floor(radius / 2);
-    const shineY = y - Math.floor(radius / 2);
-    pixelRect(ctx, light, shineX, shineY, 3, 1);
-    pixelRect(ctx, light, shineX - 1, shineY + 1, 1, 1);
-
-    this.drawFace(ctx, x, y, radius, pointer);
+    this.drawFace(ctx, x, y, viewRadius(this.radius), pointer);
   }
 
   private drawFace(
@@ -101,9 +128,14 @@ export class Bubble {
   }
 
   clicked(mx: number, my: number): boolean {
+    const reach = this.radius + CLICK_SLOP;
+    return this.distanceSquared(mx, my) <= reach * reach;
+  }
+
+  distanceSquared(mx: number, my: number): number {
     const dx = this.x - mx;
     const dy = this.y - my;
-    return dx * dx + dy * dy <= this.radius ** 2;
+    return dx * dx + dy * dy;
   }
 
   offscreen(): boolean {

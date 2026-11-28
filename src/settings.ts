@@ -17,6 +17,8 @@ export const MAX_RADIUS = 44;
 export const MIN_SPEED = 0.35;
 export const MAX_SPEED = 1.9;
 export const MAX_DRIFT = 1.5;
+export const MAX_FALL_SPEED = 12;
+export const CLICK_SLOP = 4;
 export const POINTS_PER_CLICK = 1;
 
 export const SPEED_PRESETS = [
@@ -26,6 +28,7 @@ export const SPEED_PRESETS = [
 ] as const;
 export const DEFAULT_SPEED_INDEX = 1;
 
+export const MAX_BURSTS = 8;
 export const BURST_PARTICLES = 20;
 export const BURST_SPEED_MIN = 1.5;
 export const BURST_SPEED_MAX = 4.5;

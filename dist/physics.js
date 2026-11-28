@@ -1,7 +1,8 @@
-import { COLLISION_BOUNCE, GRAVITY, WALL_BOUNCE, WIDTH } from "./settings.js";
+import { COLLISION_BOUNCE, GRAVITY, MAX_FALL_SPEED, WALL_BOUNCE, WIDTH } from "./settings.js";
 export function updateBubbles(bubbles, dt, gravityScale = 1) {
     for (const bubble of bubbles) {
         bubble.vy += GRAVITY * gravityScale * dt;
+        bubble.vy = Math.min(bubble.vy, MAX_FALL_SPEED * Math.max(1, gravityScale));
         bubble.x += bubble.vx * dt;
         bubble.y += bubble.vy * dt;
         if (bubble.x - bubble.radius < 0) {
@@ -17,6 +18,10 @@ export function updateBubbles(bubbles, dt, gravityScale = 1) {
         for (let j = i + 1; j < bubbles.length; j++) {
             collide(bubbles[i], bubbles[j]);
         }
+    }
+    // Collision separation can push a bubble past a wall; keep it in view.
+    for (const bubble of bubbles) {
+        bubble.x = Math.max(bubble.radius, Math.min(WIDTH - bubble.radius, bubble.x));
     }
 }
 function collide(a, b) {

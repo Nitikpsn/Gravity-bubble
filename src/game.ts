@@ -9,6 +9,7 @@ import {
   FPS,
   HEIGHT,
   MAX_BUBBLES,
+  MAX_BURSTS,
   MAX_FRAME_STEP,
   POINTS_PER_CLICK,
   SPAWN_FRAMES,
@@ -20,6 +21,7 @@ import {
 import { initAudio, playPop, setAudioPaused } from "./sound.js";
 
 const SPEED_KEY = "gravity-bubble-speed";
+const STEP_MS = 1000 / FPS;
 
 function getContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   const ctx = canvas.getContext("2d", { alpha: false });
@@ -112,24 +114,47 @@ const menu = createMenu({
 
 function eventToPoint(event: PointerEvent): Point {
   const rect = canvas.getBoundingClientRect();
+  // The rect includes the CSS border; the drawing area (clientWidth/Height)
+  // is what the 300x250 canvas is scaled into. Skipping the border offsets
+  // every click by a few world pixels, which is enough to miss small bubbles.
+  const borderX = (rect.width - canvas.clientWidth) / 2;
+  const borderY = (rect.height - canvas.clientHeight) / 2;
+  const width = Math.max(1, canvas.clientWidth);
+  const height = Math.max(1, canvas.clientHeight);
   return {
-    x: ((event.clientX - rect.left) / rect.width) * WIDTH,
-    y: ((event.clientY - rect.top) / rect.height) * HEIGHT,
+    x: ((event.clientX - rect.left - borderX) / width) * WIDTH,
+    y: ((event.clientY - rect.top - borderY) / height) * HEIGHT,
   };
 }
 
 function popAt(point: Point): void {
-  for (let i = 0; i < bubbles.length; i++) {
+  // The click belongs to the bubble it is most centred on. Taking the first
+  // match let a big bubble behind a small one steal the click.
+  let target = -1;
+  let best = Infinity;
+  for (let i = bubbles.length - 1; i >= 0; i--) {
     const bubble = bubbles[i];
-    if (bubble.clicked(point.x, point.y)) {
-      bubbles.splice(i, 1);
-      bursts.push(new Burst(bubble));
-      playPop();
-      score += POINTS_PER_CLICK;
-      menu.setScore(score);
-      return;
+    if (!bubble.clicked(point.x, point.y)) {
+      continue;
+    }
+    const score = bubble.distanceSquared(point.x, point.y) / (bubble.radius * bubble.radius);
+    if (score < best) {
+      best = score;
+      target = i;
     }
   }
+  if (target < 0) {
+    return;
+  }
+
+  const [bubble] = bubbles.splice(target, 1);
+  if (bursts.length >= MAX_BURSTS) {
+    bursts.shift();
+  }
+  bursts.push(new Burst(bubble));
+  playPop();
+  score += POINTS_PER_CLICK;
+  menu.setScore(score);
 }
 
 canvas.addEventListener("pointermove", (event) => {
@@ -173,30 +198,44 @@ function render(): void {
   drawBursts(ctx, bursts);
 }
 
+function update(dt: number): void {
+  spawnTimer += dt;
+  if (spawnTimer >= SPAWN_FRAMES) {
+    spawnTimer -= SPAWN_FRAMES;
+    if (bubbles.length < MAX_BUBBLES) {
+      bubbles.push(new Bubble(speedFactor()));
+    }
+  }
+
+  updateBubbles(bubbles, dt, speedFactor());
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const bubble = bubbles[i];
+    if (bubble.offscreen()) {
+      bubbles.splice(i, 1);
+    } else {
+      bubble.update(dt);
+    }
+  }
+  updateBursts(bursts, dt);
+}
+
+// Fixed 60 Hz simulation steps keep collisions stable when frames are slow.
+// Without this a single large dt makes bubbles tunnel through each other and
+// leaves the game feeling laggy after a stutter.
+let accumulator = 0;
+
 function frame(now: number): void {
-  const elapsed = lastFrame === 0 ? 1000 / FPS : now - lastFrame;
+  const elapsed = lastFrame === 0 ? STEP_MS : now - lastFrame;
   lastFrame = now;
-  const dt = Math.max(0, Math.min((elapsed * FPS) / 1000, MAX_FRAME_STEP));
+  accumulator = Math.min(accumulator + elapsed, STEP_MS * MAX_FRAME_STEP);
 
-  if (state === "playing" && dt > 0) {
-    spawnTimer += dt;
-    if (spawnTimer >= SPAWN_FRAMES) {
-      spawnTimer -= SPAWN_FRAMES;
-      if (bubbles.length < MAX_BUBBLES) {
-        bubbles.push(new Bubble(speedFactor()));
-      }
+  if (state === "playing") {
+    while (accumulator >= STEP_MS) {
+      update(1);
+      accumulator -= STEP_MS;
     }
-
-    updateBubbles(bubbles, dt, speedFactor());
-    for (let i = bubbles.length - 1; i >= 0; i--) {
-      const bubble = bubbles[i];
-      if (bubble.offscreen()) {
-        bubbles.splice(i, 1);
-      } else {
-        bubble.update(dt);
-      }
-    }
-    updateBursts(bursts, dt);
+  } else {
+    accumulator = 0;
   }
 
   render();

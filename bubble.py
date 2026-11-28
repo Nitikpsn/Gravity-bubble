@@ -2,9 +2,12 @@
 
 import random
 
+import pygame
+
 from pixelart import pixel_circle, pixel_rect, to_view, view_radius
 from settings import (
     BUBBLE_PALETTES,
+    CLICK_SLOP,
     FACE_COLOR,
     HEIGHT,
     MAX_DRIFT,
@@ -18,6 +21,30 @@ from settings import (
 
 BLINK_PERIOD = 260
 BLINK_LENGTH = 8
+
+# One sprite per size/colour: drawing three pixel circles per bubble every
+# frame was the main source of frame drops.
+_SPRITE_CACHE = {}
+
+
+def body_sprite(radius, palette):
+    key = (radius, palette)
+    sprite = _SPRITE_CACHE.get(key)
+    if sprite is None:
+        view = view_radius(radius)
+        size = view * 2 + 3
+        sprite = pygame.Surface((size, size), pygame.SRCALPHA)
+        center = size // 2
+        base, shade, light = palette
+        pixel_circle(sprite, OUTLINE_COLOR, (center, center), view)
+        pixel_circle(sprite, shade, (center, center), view - 1)
+        pixel_circle(sprite, base, (center - 1, center - 1), view - 2)
+        shine_x = center - view // 2
+        shine_y = center - view // 2
+        pixel_rect(sprite, light, shine_x, shine_y, 3, 1)
+        pixel_rect(sprite, light, shine_x - 1, shine_y + 1, 1, 1)
+        _SPRITE_CACHE[key] = sprite
+    return sprite
 
 
 class Bubble:
@@ -35,18 +62,9 @@ class Bubble:
 
     def draw(self, surface, pointer=None):
         x, y = to_view(self.x, self.y)
-        radius = view_radius(self.radius)
-        base, shade, light = self.palette
-
-        pixel_circle(surface, OUTLINE_COLOR, (x, y), radius)
-        pixel_circle(surface, shade, (x, y), radius - 1)
-        pixel_circle(surface, base, (x - 1, y - 1), radius - 2)
-        shine_x = x - radius // 2
-        shine_y = y - radius // 2
-        pixel_rect(surface, light, shine_x, shine_y, 3, 1)
-        pixel_rect(surface, light, shine_x - 1, shine_y + 1, 1, 1)
-
-        self._draw_face(surface, x, y, radius, pointer)
+        sprite = body_sprite(self.radius, self.palette)
+        surface.blit(sprite, (x - sprite.get_width() // 2, y - sprite.get_height() // 2))
+        self._draw_face(surface, x, y, view_radius(self.radius), pointer)
 
     def _draw_face(self, surface, x, y, radius, pointer):
         hovered = pointer is not None and self.clicked(*pointer)
@@ -75,9 +93,13 @@ class Bubble:
             pixel_rect(surface, self.palette[2], eye_x, eye_y, 1, 1)
 
     def clicked(self, mx, my):
+        reach = self.radius + CLICK_SLOP
+        return self.distance_squared(mx, my) <= reach * reach
+
+    def distance_squared(self, mx, my):
         dx = self.x - mx
         dy = self.y - my
-        return dx * dx + dy * dy <= self.radius ** 2
+        return dx * dx + dy * dy
 
     def offscreen(self):
         return self.y - self.radius > HEIGHT

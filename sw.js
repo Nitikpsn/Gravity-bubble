@@ -1,4 +1,4 @@
-const cacheName = "gravity-bubble-v11";
+const cacheName = "gravity-bubble-v12";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

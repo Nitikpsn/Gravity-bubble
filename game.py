@@ -13,6 +13,7 @@ from settings import (
     FPS,
     HEIGHT,
     MAX_BUBBLES,
+    MAX_BURSTS,
     MAX_FRAME_STEP,
     POINTS_PER_CLICK,
     SCORE_POS,
@@ -24,6 +25,8 @@ from settings import (
     WIDTH,
 )
 from sound import init as init_audio, play_pop
+
+STEP_MS = 1000 / FPS
 
 
 class Game:
@@ -104,13 +107,25 @@ class Game:
         elif action == "speed_hud":
             self.cycle_speed()
         else:
-            for bubble in self.bubbles[:]:
-                if bubble.clicked(*pos):
-                    self.bubbles.remove(bubble)
-                    self.bursts.append(Burst(bubble))
-                    play_pop()
-                    self.score += POINTS_PER_CLICK
-                    break
+            # The click belongs to the bubble it is most centred on, so a
+            # larger bubble behind a small one cannot steal the pop.
+            target = -1
+            best = float("inf")
+            for i in range(len(self.bubbles) - 1, -1, -1):
+                bubble = self.bubbles[i]
+                if not bubble.clicked(*pos):
+                    continue
+                score = bubble.distance_squared(*pos) / (bubble.radius * bubble.radius)
+                if score < best:
+                    best = score
+                    target = i
+            if target >= 0:
+                bubble = self.bubbles.pop(target)
+                if len(self.bursts) >= MAX_BURSTS:
+                    self.bursts.pop(0)
+                self.bursts.append(Burst(bubble))
+                play_pop()
+                self.score += POINTS_PER_CLICK
 
     def update(self, dt):
         self.timer += dt
@@ -146,11 +161,19 @@ class Game:
 
     def run(self):
         init_audio()
+        accumulator = 0.0
         while self.running:
             self.handle_events()
-            dt = min(self.clock.tick(FPS) * FPS / 1000, MAX_FRAME_STEP)
+            elapsed = self.clock.tick(FPS)
+            # Fixed 60 Hz steps keep collisions stable after a slow frame;
+            # capping the backlog avoids a catch-up spiral when lagging.
+            accumulator = min(accumulator + elapsed, STEP_MS * MAX_FRAME_STEP)
             if self.playing and not self.paused:
-                self.update(dt)
+                while accumulator >= STEP_MS:
+                    self.update(1.0)
+                    accumulator -= STEP_MS
+            else:
+                accumulator = 0.0
             self.draw()
         pygame.quit()
 

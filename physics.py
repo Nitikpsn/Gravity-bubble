@@ -1,13 +1,12 @@
-"""Gravity, wall bounces and bubble-to-bubble collisions."""
-
 import math
 
-from settings import COLLISION_BOUNCE, GRAVITY, WALL_BOUNCE, WIDTH
+from settings import COLLISION_BOUNCE, GRAVITY, MAX_FALL_SPEED, WALL_BOUNCE, WIDTH
 
 
 def update_bubbles(bubbles, dt=1.0, gravity_scale=1.0):
     for bubble in bubbles:
         bubble.vy += GRAVITY * gravity_scale * dt
+        bubble.vy = min(bubble.vy, MAX_FALL_SPEED * max(1.0, gravity_scale))
         bubble.x += bubble.vx * dt
         bubble.y += bubble.vy * dt
 
@@ -21,6 +20,8 @@ def update_bubbles(bubbles, dt=1.0, gravity_scale=1.0):
     for i in range(len(bubbles)):
         for j in range(i + 1, len(bubbles)):
             collide(bubbles[i], bubbles[j])
+    for bubble in bubbles:
+        bubble.x = max(bubble.radius, min(WIDTH - bubble.radius, bubble.x))
 
 
 def collide(a, b):
