@@ -1,58 +1,60 @@
 # Gravity Bubble
 
-A small web game made with Python, PyScript and Pygame. The Python game code is in `game.py`.
+A small pixel-art bubble-popping game. Bubbles fall, blink, follow the pointer when you
+hover, and burst into square shards with a synthesised pop. There are two builds with the
+same rules and matching module layouts: a browser build in TypeScript and a desktop build
+in Python.
 
-Bubbles fall from the sky in many colors. Each one has a small pixel face: it blinks
-and looks at the pointer when you hover over it, then pulls a startled face as it pops.
-Click a bubble to blow it apart into square shards, a stepped shockwave and a flash,
-with a pop sound. Each burst awards `POINTS_PER_CLICK` points (set in `settings.py`,
-default 1). The graphics are drawn in code on a small surface and scaled up with hard
-pixels, and the sound is synthesised too, so there are no image or audio files to
-download. The game opens on a pixel menu; click START to clear the field and begin.
+## Play
 
-## Play in the browser
-
-The game loads its Python modules through PyScript, so it must be served over HTTP
-(opening `index.html` directly from disk will not work).
+Browser (from the project folder):
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000/> in your browser.
+Then open <http://localhost:8000>. ES modules need HTTP, so opening `index.html` from
+disk will not work. The service worker caches the game for offline use.
 
-The first load downloads Python and Pygame-CE (a few MB), so it can take a while
-before the bubbles show up. A simple loading spinner is shown while it starts,
-and a service worker (`sw.js`) caches the PyScript/Pyodide files so later visits
-start much faster. Service workers need `http://localhost` or HTTPS; on a plain
-HTTP address the game still works, it just does not get the extra cache.
-
-Files:
-
-- `index.html` – page and `<script type="py-game">` entry point
-- `game.py` – game loop, input and score
-- `menu.py` – pixel start screen and START button
-- `bubble.py` – bubble object (movement, drawing, hit testing)
-- `physics.py` – gravity, wall bounce and bubble collisions
-- `effects.py` – pixel shards, shockwave and flash when a bubble pops
-- `pixelart.py` – pixel drawing helpers and the tiny bitmap font
-- `sound.py` – synthesised pop sound effect
-- `settings.py` – tunable constants
-- `pyscript.json` – tells PyScript to copy the Python modules into its virtual filesystem
-- `sw.js` – service worker that caches the Python/Pygame runtime between visits
-
-All Python modules live beside `index.html` so PyScript can import them by name. A new
-module must also be listed in `pyscript.json` to be copied into the browser's virtual
-filesystem.
-
-The page title uses the [Grape Squishy](https://www.dafont.com/grape-squishy.font)
-font by Khurasan. It is loaded from CDNFonts and is free for personal use only. The
-in-game score uses the built-in bitmap font in `pixelart.py`.
-
-## Play on the desktop
-
-If you have `pygame` installed, you can also run the game locally:
+Desktop (needs `pygame`):
 
 ```bash
 python3 game.py
 ```
+
+## Controls
+
+- **Click / tap a bubble** — pop it, +1 point
+- **SPEED** — cycle SLOW 0.65x / NORMAL 1x / FAST 1.4x; the choice is remembered in the browser
+- **II or Esc** — pause / resume
+- **Pause menu** — RESUME, RESTART, SPEED, MENU
+
+## Build the browser version
+
+`dist/` is committed, so the page runs without a build step. To change it, edit `src/`
+and rebuild:
+
+```bash
+npm install
+npm run build      # or: npm run watch
+```
+
+## Layout
+
+| Browser (`src/`) | Desktop | Purpose |
+| --- | --- | --- |
+| `settings.ts` | `settings.py` | tuning constants |
+| `pixelart.ts` | `pixelart.py` | pixel drawing and bitmap font |
+| `bubble.ts` | `bubble.py` | bubble art, faces, hit test |
+| `physics.ts` | `physics.py` | gravity, walls, collisions |
+| `effects.ts` | `effects.py` | pop shards, ring, flash |
+| `sound.ts` | `sound.py` | synthesised pop |
+| `menu.ts` | `menu.py` | menus, HUD, speed buttons |
+| `game.ts` | `game.py` | loop, input, state |
+
+`src/random.ts` is the JS equivalent of Python's `random`, and `dist/` holds the compiled
+browser modules. `index.html`, `styles.css` and `sw.js` are the page shell.
+
+The title font is [Fredoka](https://fonts.google.com/specimen/Fredoka) by Angana Rauson and
+the Fredoka contributors, loaded from Google Fonts under the SIL Open Font License 1.1.
+In-game text uses the built-in bitmap font.

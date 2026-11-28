@@ -1,124 +1,159 @@
-"""Entry point: owns the game loop, input, state and final rendering."""
-
-import asyncio
-import time
+"""Desktop build: game loop, input, state and rendering."""
 
 import pygame
 
 from bubble import Bubble
 from effects import Burst, draw_bursts, update_bursts
-from menu import Menu
-from pixelart import draw_text
+from menu import button_at, draw_hud, draw_intro, draw_pause
 from physics import update_bubbles
+from pixelart import draw_text
 from settings import (
-    WIDTH,
-    HEIGHT,
-    VIEW_WIDTH,
-    VIEW_HEIGHT,
-    FPS,
-    SPAWN_FRAMES,
-    POINTS_PER_CLICK,
-    MAX_FRAME_STEP,
     BACKGROUND,
-    TEXT_COLOR,
+    DEFAULT_SPEED_INDEX,
+    FPS,
+    HEIGHT,
+    MAX_BUBBLES,
+    MAX_FRAME_STEP,
+    POINTS_PER_CLICK,
     SCORE_POS,
+    SPAWN_FRAMES,
+    SPEED_PRESETS,
+    TEXT_COLOR,
+    VIEW_HEIGHT,
+    VIEW_WIDTH,
+    WIDTH,
 )
-from sound import play_pop
-
-pygame.display.init()
-
-# Bubbles are drawn on ``view``, then blown up to fill ``screen``.
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("Gravity Bubble")
-view = pygame.Surface((VIEW_WIDTH, VIEW_HEIGHT))
-
-# Mutable game state.
-bubbles = []
-bursts = []
-score = 0
-timer = 0
-menu = Menu()
+from sound import init as init_audio, play_pop
 
 
-def hide_loading():
-    """Remove the page spinner once the first frame is ready (PyScript only)."""
-    try:
-        from pyscript import document
-        loading = document.getElementById("loading")
-        if loading:
-            loading.remove()
-    except Exception:
-        pass
+class Game:
+    def __init__(self):
+        pygame.display.init()
+        self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
+        pygame.display.set_caption("Gravity Bubble")
+        self.view = pygame.Surface((VIEW_WIDTH, VIEW_HEIGHT))
+        self.clock = pygame.time.Clock()
 
+        self.bubbles = []
+        self.bursts = []
+        self.score = 0
+        self.timer = 0.0
+        self.speed_index = DEFAULT_SPEED_INDEX
+        self.playing = False
+        self.paused = False
+        self.running = True
 
-async def main():
-    """Run one frame per tick, awaited so PyScript's browser loop stays free."""
-    global score, timer
-    running = True
-    playing = False
-    loading_visible = True
-    last = time.perf_counter()
+    @property
+    def speed(self):
+        return SPEED_PRESETS[self.speed_index][1]
 
-    while running:
-        start = time.perf_counter()
+    def speed_label(self, short=False):
+        name, factor = SPEED_PRESETS[self.speed_index]
+        return f"SPD {factor:g}X" if short else f"SPEED: {name} {factor:g}X"
 
+    def start(self):
+        self.bubbles.clear()
+        self.bursts.clear()
+        self.score = 0
+        self.timer = 0.0
+        self.playing = True
+        self.paused = False
+
+    def cycle_speed(self):
+        previous = self.speed
+        self.speed_index = (self.speed_index + 1) % len(SPEED_PRESETS)
+        ratio = self.speed / previous
+        for bubble in self.bubbles:
+            bubble.vy *= ratio
+
+    def handle_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                running = False
+                self.running = False
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                if self.playing:
+                    self.paused = not self.paused
             elif event.type == pygame.MOUSEBUTTONDOWN:
-                if not playing:
-                    if menu.start_clicked(event.pos):
-                        bubbles.clear()
-                        bursts.clear()
-                        score = 0
-                        timer = 0
-                        playing = True
-                else:
-                    for b in bubbles[:]:
-                        if b.clicked(*event.pos):
-                            bubbles.remove(b)
-                            bursts.append(Burst(b))
-                            play_pop()
-                            score += POINTS_PER_CLICK
-                            break
+                self.click(event.pos)
 
-        now = time.perf_counter()
-        dt = min(max((now - last) * FPS, 0), MAX_FRAME_STEP)
-        last = now
+    def click(self, pos):
+        if not self.playing:
+            action = button_at(pos, ("start", "speed_menu"))
+            if action == "start":
+                self.start()
+            elif action == "speed_menu":
+                self.cycle_speed()
+            return
 
-        if playing:
-            timer += dt
-            if timer >= SPAWN_FRAMES:
-                bubbles.append(Bubble())
-                timer -= SPAWN_FRAMES
+        if self.paused:
+            action = button_at(pos, ("resume", "restart", "speed_pause", "home"))
+            if action == "resume":
+                self.paused = False
+            elif action == "restart":
+                self.start()
+            elif action == "speed_pause":
+                self.cycle_speed()
+            elif action == "home":
+                self.playing = False
+                self.paused = False
+            return
 
-            update_bubbles(bubbles, dt)
-            bubbles[:] = [b for b in bubbles if not b.offscreen()]
-            for b in bubbles:
-                b.update(dt)
-            update_bursts(bursts, dt)
-
-        pointer = pygame.mouse.get_pos()
-        view.fill(BACKGROUND)
-        if playing:
-            for b in bubbles:
-                b.draw(view, pointer)
-            draw_bursts(view, bursts)
-            draw_text(view, f"SCORE {score}", SCORE_POS, TEXT_COLOR)
+        action = button_at(pos, ("speed_hud", "pause"))
+        if action == "pause":
+            self.paused = True
+        elif action == "speed_hud":
+            self.cycle_speed()
         else:
-            menu.draw(view, pointer)
-        pygame.transform.scale(view, (WIDTH, HEIGHT), screen)
+            for bubble in self.bubbles[:]:
+                if bubble.clicked(*pos):
+                    self.bubbles.remove(bubble)
+                    self.bursts.append(Burst(bubble))
+                    play_pop()
+                    self.score += POINTS_PER_CLICK
+                    break
+
+    def update(self, dt):
+        self.timer += dt
+        if self.timer >= SPAWN_FRAMES:
+            self.timer -= SPAWN_FRAMES
+            if len(self.bubbles) < MAX_BUBBLES:
+                self.bubbles.append(Bubble(self.speed))
+
+        update_bubbles(self.bubbles, dt, self.speed)
+        self.bubbles[:] = [bubble for bubble in self.bubbles if not bubble.offscreen()]
+        for bubble in self.bubbles:
+            bubble.update(dt)
+        update_bursts(self.bursts, dt)
+
+    def draw(self):
+        pointer = pygame.mouse.get_pos()
+        self.view.fill(BACKGROUND)
+
+        if self.playing or self.paused:
+            for bubble in self.bubbles:
+                bubble.draw(self.view, None if self.paused else pointer)
+            draw_bursts(self.view, self.bursts)
+            draw_text(self.view, f"SCORE {self.score}", SCORE_POS, TEXT_COLOR)
+            if self.paused:
+                draw_pause(self.view, pointer, self.speed_label())
+            else:
+                draw_hud(self.view, pointer, self.speed_label(short=True))
+        else:
+            draw_intro(self.view, pointer, self.speed_label())
+
+        pygame.transform.scale(self.view, (WIDTH, HEIGHT), self.screen)
         pygame.display.flip()
 
-        if loading_visible:
-            hide_loading()
-            loading_visible = False
+    def run(self):
+        init_audio()
+        while self.running:
+            self.handle_events()
+            dt = min(self.clock.tick(FPS) * FPS / 1000, MAX_FRAME_STEP)
+            if self.playing and not self.paused:
+                self.update(dt)
+            self.draw()
+        pygame.quit()
 
-        await asyncio.sleep(max(0, 1 / FPS - (time.perf_counter() - start)))
 
-
-try:
-    asyncio.get_running_loop()
-    asyncio.create_task(main())
-except RuntimeError:
-    asyncio.run(main())
+if __name__ == "__main__":
+    Game().run()

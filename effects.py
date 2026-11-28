@@ -1,15 +1,9 @@
-"""Pixel-art explosion: square shards, a stepped ring and a brief flash."""
+"""Square shards, a stepped shockwave and a flash when a bubble pops."""
 
 import math
 import random
 
-from pixelart import (
-    draw_pop_face,
-    faded,
-    pixel_rect,
-    to_view,
-    view_radius,
-)
+from pixelart import draw_pop_face, faded, pixel_rect, to_view, view_radius
 from settings import (
     BURST_DRAG,
     BURST_GRAVITY,
@@ -28,17 +22,15 @@ from settings import (
 
 
 class Particle:
-    """A square pixel shard thrown out by a pop."""
-
     def __init__(self, x, y, angle, speed, color, size):
         self.x = x
         self.y = y
-        self.color = color
-        self.size = size
         self.vx = math.cos(angle) * speed
         self.vy = math.sin(angle) * speed
         self.life = random.uniform(BURST_LIFETIME * 0.6, BURST_LIFETIME)
         self.max_life = self.life
+        self.color = color
+        self.size = size
 
     def update(self, dt):
         drag = BURST_DRAG ** dt
@@ -54,42 +46,30 @@ class Particle:
         amount = self.life / self.max_life
         size = max(1, int(self.size * (0.4 + 0.6 * amount)))
         x, y = to_view(self.x, self.y)
-        pixel_rect(
-            surface,
-            faded(self.color, amount),
-            x - size // 2,
-            y - size // 2,
-            size,
-            size,
-        )
+        pixel_rect(surface, faded(self.color, amount), x - size // 2, y - size // 2, size, size)
 
 
 class Burst:
-    """A chunky pixel explosion left behind by a popped bubble."""
-
     def __init__(self, bubble):
         self.x, self.y = to_view(bubble.x, bubble.y)
-        self.base_color = bubble.color
+        self.start_radius = view_radius(bubble.radius)
         self.light_color = bubble.palette[2]
         self.shade_color = bubble.palette[1]
-        self.start_radius = view_radius(bubble.radius)
         self.ring_life = RING_LIFETIME
         self.flash_life = FLASH_LIFETIME
         self.particles = []
 
+        colors = (bubble.palette[0], self.light_color, self.shade_color)
         for _ in range(BURST_PARTICLES):
             angle = random.uniform(0, 2 * math.pi)
             distance = bubble.radius * random.uniform(0.2, 0.9)
-            color = random.choice(
-                (self.base_color, self.light_color, self.shade_color)
-            )
             self.particles.append(
                 Particle(
                     bubble.x + math.cos(angle) * distance,
                     bubble.y + math.sin(angle) * distance,
                     angle,
                     random.uniform(BURST_SPEED_MIN, BURST_SPEED_MAX),
-                    color,
+                    random.choice(colors),
                     random.choice((1, 1, 2, 2, 3)),
                 )
             )
@@ -103,10 +83,8 @@ class Burst:
     def draw(self, surface):
         if self.ring_life > 0:
             amount = self.ring_life / RING_LIFETIME
-            radius = int(
-                self.start_radius * (1 + (1 - amount) * (RING_GROWTH - 1))
-            )
-            radius = (radius // 2) * 2  # the shockwave expands in steps
+            grown = self.start_radius * (1 + (1 - amount) * (RING_GROWTH - 1))
+            radius = (int(grown) // 2) * 2
             color = faded(self.light_color, amount)
             for i in range(RING_DOTS):
                 angle = 2 * math.pi * i / RING_DOTS

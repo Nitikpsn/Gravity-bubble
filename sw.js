@@ -1,4 +1,4 @@
-const cacheName = "gravity-bubble-v3";
+const cacheName = "gravity-bubble-v11";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -14,20 +14,23 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Network first, so edits show up on refresh and the cache still works offline.
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  const request = event.request;
+  if (request.method !== "GET") return;
+  if (new URL(request.url).origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request).then((saved) => {
-      if (saved) return saved;
-
-      return fetch(event.request).then((res) => {
-        const copy = res.clone();
-        caches.open(cacheName)
-          .then((cache) => cache.put(event.request, copy))
-          .catch(() => {});
+    fetch(request)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(cacheName)
+            .then((cache) => cache.put(request, copy))
+            .catch(() => {});
+        }
         return res;
-      });
-    })
+      })
+      .catch(() => caches.match(request).then((saved) => saved || caches.match("./index.html")))
   );
 });

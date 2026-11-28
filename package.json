@@ -1,0 +1,13 @@
+{
+  "name": "gravity-bubble",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fast TypeScript/Canvas build of Gravity Bubble",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -p tsconfig.json --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2"
+  }
+}

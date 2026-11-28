@@ -4,64 +4,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gravity Bubble</title>
-    <link rel="stylesheet" href="https://pyscript.net/releases/2026.3.1/core.css">
-    <script type="module" src="https://pyscript.net/releases/2026.3.1/core.js"></script>
-    <style>
-        @font-face {
-            font-family: "Grape Squishy";
-            src: url("https://fonts.cdnfonts.com/s/155838/GrapeSquishy-G3GrA.woff") format("woff");
-        }
-        body {
-            background: #000;
-            color: #fff;
-            font-family: "Grape Squishy", sans-serif;
-            text-align: center;
-            margin: 0;
-            padding-top: 20px;
-        }
-        canvas {
-            background: #000;
-            cursor: pointer;
-            display: block;
-            margin: auto;
-            image-rendering: crisp-edges;
-            image-rendering: pixelated;
-        }
-        #loading {
-            position: fixed;
-            inset: 0;
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #000;
-        }
-        .spinner {
-            width: 36px;
-            height: 36px;
-            border: 3px solid #333;
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-    </style>
+    <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-    <div id="loading"><div class="spinner"></div></div>
-
     <h1>Gravity Bubble</h1>
 
-    <canvas id="canvas" width="600" height="500"></canvas>
+    <div id="stage">
+        <canvas id="canvas" width="300" height="250" tabindex="0" aria-label="Gravity Bubble play area"></canvas>
 
+        <div id="hud">
+            <span id="score">SCORE 0</span>
+            <div class="controls">
+                <button id="speed-button" type="button" title="Bubble speed">NORMAL 1x</button>
+                <button id="pause-button" type="button" aria-label="Pause game" title="Pause (Esc)">II</button>
+            </div>
+        </div>
+
+        <section id="menu-page" class="page" aria-label="Start menu">
+            <button id="start-button" type="button">START</button>
+            <button id="menu-speed-button" type="button">SPEED: NORMAL 1x</button>
+        </section>
+
+        <section id="pause-page" class="page" aria-label="Pause menu" hidden>
+            <p>PAUSED</p>
+            <button id="resume-button" type="button">RESUME</button>
+            <button id="restart-button" type="button">RESTART</button>
+            <button id="pause-speed-button" type="button">SPEED: NORMAL 1x</button>
+            <button id="home-button" type="button">MENU</button>
+        </section>
+    </div>
+
+    <script type="module" src="./dist/game.js"></script>
     <script>
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("./sw.js");
         }
     </script>
-
-    <script type="py-game" src="game.py" target="canvas" config="pyscript.json"></script>
 </body>
 </html>
