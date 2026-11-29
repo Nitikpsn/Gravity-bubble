@@ -47,7 +47,6 @@ export function playPop() {
         source.start();
     }
     catch {
-        // Audio is optional; a failure here must not interrupt the loop.
     }
 }
 export function setAudioPaused(paused) {

@@ -35,7 +35,6 @@ function loadSpeedIndex() {
         }
     }
     catch {
-        // Storage may be disabled; fall back to the default speed.
     }
     return DEFAULT_SPEED_INDEX;
 }
@@ -89,9 +88,6 @@ const menu = createMenu({
 });
 function eventToPoint(event) {
     const rect = canvas.getBoundingClientRect();
-    // The rect includes the CSS border; the drawing area (clientWidth/Height)
-    // is what the 300x250 canvas is scaled into. Skipping the border offsets
-    // every click by a few world pixels, which is enough to miss small bubbles.
     const borderX = (rect.width - canvas.clientWidth) / 2;
     const borderY = (rect.height - canvas.clientHeight) / 2;
     const width = Math.max(1, canvas.clientWidth);
@@ -102,8 +98,6 @@ function eventToPoint(event) {
     };
 }
 function popAt(point) {
-    // The click belongs to the bubble it is most centred on. Taking the first
-    // match let a big bubble behind a small one steal the click.
     let target = -1;
     let best = Infinity;
     for (let i = bubbles.length - 1; i >= 0; i--) {
@@ -163,7 +157,7 @@ function render() {
     ctx.fillStyle = css(BACKGROUND);
     ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
     for (const bubble of bubbles) {
-        bubble.draw(ctx, state === "playing" ? pointer : null);
+        bubble.draw(ctx);
     }
     drawBursts(ctx, bursts);
 }
@@ -180,9 +174,6 @@ function update(dt) {
         const bubble = bubbles[i];
         if (bubble.offscreen()) {
             bubbles.splice(i, 1);
-        }
-        else {
-            bubble.update(dt);
         }
     }
     updateBursts(bursts, dt);

@@ -95,14 +95,3 @@ export function drawText(ctx, value, x, y, color, scale = 1) {
         cursor += FONT_ADVANCE * scale;
     }
 }
-export function drawPopFace(ctx, x, y, size, color) {
-    const gap = Math.max(2, Math.floor(size / 2));
-    const eyeY = y - Math.max(1, Math.floor(size / 4));
-    for (const eyeX of [x - gap, x + gap - 3]) {
-        for (let i = 0; i < 3; i++) {
-            pixelRect(ctx, color, eyeX + i, eyeY + i, 1, 1);
-            pixelRect(ctx, color, eyeX + 2 - i, eyeY + i, 1, 1);
-        }
-    }
-    pixelRect(ctx, color, x - 1, y + Math.max(1, Math.floor(size / 3)), 2, 2);
-}
