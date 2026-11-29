@@ -193,7 +193,7 @@ function render(): void {
   ctx.fillStyle = css(BACKGROUND);
   ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
   for (const bubble of bubbles) {
-    bubble.draw(ctx, state === "playing" ? pointer : null);
+    bubble.draw(ctx);
   }
   drawBursts(ctx, bursts);
 }
@@ -212,8 +212,6 @@ function update(dt: number): void {
     const bubble = bubbles[i];
     if (bubble.offscreen()) {
       bubbles.splice(i, 1);
-    } else {
-      bubble.update(dt);
     }
   }
   updateBursts(bursts, dt);
