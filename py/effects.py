@@ -3,7 +3,7 @@
 import math
 import random
 
-from pixelart import draw_pop_face, faded, pixel_rect, to_view, view_radius
+from pixelart import faded, pixel_rect, to_view, view_radius
 from settings import (
     BURST_DRAG,
     BURST_GRAVITY,
@@ -11,10 +11,8 @@ from settings import (
     BURST_PARTICLES,
     BURST_SPEED_MAX,
     BURST_SPEED_MIN,
-    FACE_COLOR,
     FLASH_COLOR,
     FLASH_LIFETIME,
-    POP_FACE_LIFETIME,
     RING_DOTS,
     RING_GROWTH,
     RING_LIFETIME,
@@ -108,9 +106,6 @@ class Burst:
                 size,
                 size,
             )
-            if self.flash_life > FLASH_LIFETIME - POP_FACE_LIFETIME:
-                draw_pop_face(surface, self.x, self.y, size, FACE_COLOR)
-
         for particle in self.particles:
             particle.draw(surface)
 

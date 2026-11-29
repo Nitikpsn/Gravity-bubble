@@ -136,8 +136,6 @@ class Game:
 
         update_bubbles(self.bubbles, dt, self.speed)
         self.bubbles[:] = [bubble for bubble in self.bubbles if not bubble.offscreen()]
-        for bubble in self.bubbles:
-            bubble.update(dt)
         update_bursts(self.bursts, dt)
 
     def draw(self):
@@ -146,7 +144,7 @@ class Game:
 
         if self.playing or self.paused:
             for bubble in self.bubbles:
-                bubble.draw(self.view, None if self.paused else pointer)
+                bubble.draw(self.view)
             draw_bursts(self.view, self.bursts)
             draw_text(self.view, f"SCORE {self.score}", SCORE_POS, TEXT_COLOR)
             if self.paused:

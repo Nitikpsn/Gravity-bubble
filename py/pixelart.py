@@ -80,13 +80,3 @@ def draw_text(surface, value, pos, color, scale=1):
                 if bit == "#":
                     pixel_rect(surface, color, x + column * scale, y + row * scale, scale, scale)
         x += FONT_ADVANCE * scale
-
-
-def draw_pop_face(surface, x, y, size, color):
-    gap = max(2, size // 2)
-    eye_y = y - max(1, size // 4)
-    for eye_x in (x - gap, x + gap - 3):
-        for i in range(3):
-            pixel_rect(surface, color, eye_x + i, eye_y + i, 1, 1)
-            pixel_rect(surface, color, eye_x + 2 - i, eye_y + i, 1, 1)
-    pixel_rect(surface, color, x - 1, y + max(1, size // 3), 2, 2)
