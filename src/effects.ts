@@ -1,5 +1,5 @@
 import type { Bubble } from "./bubble.js";
-import { drawPopFace, faded, pixelRect, toView, viewRadius } from "./pixelart.js";
+import { faded, pixelRect, toView, viewRadius } from "./pixelart.js";
 import { pick, randFloat } from "./random.js";
 import {
   BURST_DRAG,
@@ -8,10 +8,8 @@ import {
   BURST_PARTICLES,
   BURST_SPEED_MAX,
   BURST_SPEED_MIN,
-  FACE_COLOR,
   FLASH_COLOR,
   FLASH_LIFETIME,
-  POP_FACE_LIFETIME,
   RING_DOTS,
   RING_GROWTH,
   RING_LIFETIME,
@@ -118,9 +116,6 @@ export class Burst {
       const amount = this.flashLife / FLASH_LIFETIME;
       const size = Math.max(2, Math.floor(this.startRadius * (0.5 + 0.5 * amount)));
       pixelRect(ctx, faded(FLASH_COLOR, amount), this.x - Math.floor(size / 2), this.y - Math.floor(size / 2), size, size);
-      if (this.flashLife > FLASH_LIFETIME - POP_FACE_LIFETIME) {
-        drawPopFace(ctx, this.x, this.y, size, FACE_COLOR);
-      }
     }
 
     for (const particle of this.particles) {
