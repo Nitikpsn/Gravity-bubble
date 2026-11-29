@@ -52,7 +52,6 @@ export function playPop(): void {
     source.connect(context.destination);
     source.start();
   } catch {
-    // Audio is optional; a failure here must not interrupt the loop.
   }
 }
 

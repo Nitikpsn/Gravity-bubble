@@ -14,9 +14,6 @@ import {
   type Palette,
 } from "./settings.js";
 
-// A bubble body never changes after spawning. Caching one small sprite per
-// size/colour keeps the render loop to a single drawImage per bubble instead
-// of three full pixel circles (~100 fillRect calls) every frame.
 const spriteCache = new Map<string, HTMLCanvasElement>();
 
 function bodySprite(radius: number, palette: Palette): HTMLCanvasElement {
