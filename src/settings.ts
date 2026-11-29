@@ -18,7 +18,7 @@ export const MIN_SPEED = 0.35;
 export const MAX_SPEED = 1.9;
 export const MAX_DRIFT = 1.5;
 export const MAX_FALL_SPEED = 12;
-export const CLICK_SLOP = 4;
+export const CLICK_SLOP = 10;
 export const POINTS_PER_CLICK = 1;
 
 export const SPEED_PRESETS = [
@@ -39,7 +39,6 @@ export const RING_LIFETIME = 20;
 export const RING_GROWTH = 2;
 export const RING_DOTS = 16;
 export const FLASH_LIFETIME = 10;
-export const POP_FACE_LIFETIME = 10;
 
 export const POP_DURATION = 0.12;
 export const POP_VOLUME = 0.35;
