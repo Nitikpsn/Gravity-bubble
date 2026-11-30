@@ -4,12 +4,6 @@
 
 <h1 align="center">Gravity Bubble</h1>
 
-<p align="center">
-  A tiny pixel-art bubble popper<br />
-  Gravity is the bad guy<br />
-  Your cursor is the hero
-</p>
-
 ---
 
 ## About
