@@ -92,5 +92,6 @@ Open the game, press **START**, and pop bubbles before they fall off the bottom 
 - ** [ inpiration this yt video ](https://youtu.be/YJ9aYpvIJzQ?si=T861bxZbspGTBLVd) **
 - gemani for physics
 - Licensed under the [MIT License](LICENSE)
+- cHAt gpt made this banner ♡
 
 <p align="center"><strong>Made with ♡ by Nitik</strong></p>
