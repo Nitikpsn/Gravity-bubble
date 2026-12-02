@@ -4,6 +4,10 @@
 
 <h1 align="center">Gravity Bubble</h1>
 
+<p align="center">
+  <a href="https://nitikpsn.itch.io/gravity-bubble"><strong>▶ Play Gravity Bubble in your browser</strong></a>
+</p>
+
 ---
 
 ## About
@@ -44,53 +48,44 @@
 - The banner is the only image file in the repo
 - The canvas renders at half size and scales up with crisp pixel edges
 
+## Play
+
+**▶ [Play Gravity Bubble on itch.io](https://nitikpsn.itch.io/gravity-bubble)**
+
+- No install and no download needed
+- Runs in the browser on desktop and mobile
+- Free to play
+
 ## How to Play
+
+Open the game, press **START**, and pop bubbles before they fall off the bottom of the screen.
 
 ### Goal
 
-- Pop as many bubbles as you can
-- One bubble gives one point
+- Pop as many bubbles as you can before they leave the screen
+- Each popped bubble gives one point
+- Missed bubbles simply fall away; there is no penalty
 
 ### Controls
 
 | Action | Input |
 | --- | --- |
+| Start the game | Click or tap **START** |
 | Pop a bubble | Click or tap it |
-| Pause or resume | `Esc` |
+| Pause or resume | Press `Esc` or click the `II` button |
 | Change speed | Click the speed button |
-| Pause from the HUD | Click the `II` button |
-| Back to the menu | Pause then `MENU` |
+| Restart | Pause, then click **RESTART** |
+| Back to the menu | Pause, then click **MENU** |
 
 ### Tips
 
 - The game pauses itself when you switch tabs
 - The speed button cycles through SLOW / NORMAL / FAST
-- Aim near the center of a bubble
+- Aim near the center of a bubble to pop it
 - The click goes to the bubble closest to its middle
 - Big bubbles can block small ones behind them
 - Faster speed does not change points per pop
-
-## Run It Locally
-
-### Web build
-
-```bash
-npm install
-npm run build
-```
-
-- Open `index.html` in your browser
-- Or serve the folder with `python -m http.server 8000`
-- Then open `http://localhost:8000`
-- Use `npm run watch` to rebuild while editing
-
-### Desktop build
-
-```bash
-pip install pygame
-cd py
-python game.py
-```
+- Try to clear bubbles before they reach the bottom
 
 ## Credits
 
