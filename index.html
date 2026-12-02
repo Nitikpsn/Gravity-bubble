@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gravity Bubble</title>
     <link rel="icon" href="data:,">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -17,6 +14,11 @@
         <canvas id="canvas" width="300" height="250" tabindex="0" aria-label="Gravity Bubble play area"></canvas>
 
         <div id="hud">
+            <div id="health" aria-label="Health">
+                <img class="heart" src="./mch.jpg" alt="Heart">
+                <img class="heart" src="./mch.jpg" alt="Heart">
+                <img class="heart" src="./mch.jpg" alt="Heart">
+            </div>
             <span id="score">SCORE 0</span>
             <div class="controls">
                 <button id="speed-button" type="button" title="Bubble speed">NORMAL 1x</button>
@@ -35,6 +37,13 @@
             <button id="restart-button" type="button">RESTART</button>
             <button id="pause-speed-button" type="button">SPEED: NORMAL 1x</button>
             <button id="home-button" type="button">MENU</button>
+        </section>
+
+        <section id="gameover-page" class="page" aria-label="Game over" hidden>
+            <p>GAME OVER</p>
+            <p id="gameover-score">SCORE 0</p>
+            <button id="gameover-restart-button" type="button">RESTART</button>
+            <button id="gameover-menu-button" type="button">MENU</button>
         </section>
     </div>
 

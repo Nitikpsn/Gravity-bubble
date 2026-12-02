@@ -5,7 +5,7 @@
 body {
     background: #000;
     color: #fff;
-    font-family: "Fredoka", "Trebuchet MS", Arial, sans-serif;
+    font-family: sans-serif;
     text-align: center;
     margin: 0;
     padding: 12px 10px 20px;
@@ -53,13 +53,34 @@ canvas {
     pointer-events: none;
 }
 
+#health {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    flex: 1;
+}
+
+.heart {
+    width: clamp(18px, 4vw, 24px);
+    height: clamp(18px, 4vw, 24px);
+    object-fit: cover;
+    border-radius: 2px;
+}
+
+.heart.lost {
+    visibility: hidden;
+}
+
 #score {
     text-shadow: 1px 1px 0 #000;
 }
 
 .controls {
     display: flex;
+    justify-content: flex-end;
     gap: 8px;
+    flex: 1;
     pointer-events: auto;
 }
 
@@ -112,6 +133,11 @@ button:focus-visible {
 .page p {
     margin: 0 0 4px;
     font-size: clamp(24px, 6vw, 34px);
+}
+
+#gameover-score {
+    font-size: clamp(18px, 4.5vw, 26px);
+    margin: 0;
 }
 
 .page button {

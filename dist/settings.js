@@ -21,6 +21,8 @@ export const MAX_DRIFT = 1.5;
 export const MAX_FALL_SPEED = 12;
 export const CLICK_SLOP = 10;
 export const POINTS_PER_CLICK = 1;
+export const MAX_HEALTH = 3;
+export const MISSES_PER_HEALTH = 5;
 export const SPEED_PRESETS = [
     { name: "SLOW", factor: 0.65 },
     { name: "NORMAL", factor: 1 },

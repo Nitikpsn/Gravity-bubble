@@ -3,7 +3,7 @@ import { Burst, drawBursts, updateBursts } from "./effects.js";
 import { createMenu } from "./menu.js";
 import { updateBubbles } from "./physics.js";
 import { css } from "./pixelart.js";
-import { BACKGROUND, DEFAULT_SPEED_INDEX, FPS, HEIGHT, MAX_BUBBLES, MAX_BURSTS, MAX_FRAME_STEP, POINTS_PER_CLICK, SPAWN_FRAMES, SPEED_PRESETS, VIEW_HEIGHT, VIEW_WIDTH, WIDTH, } from "./settings.js";
+import { BACKGROUND, DEFAULT_SPEED_INDEX, FPS, HEIGHT, MAX_BUBBLES, MAX_BURSTS, MAX_FRAME_STEP, MAX_HEALTH, MISSES_PER_HEALTH, POINTS_PER_CLICK, SPAWN_FRAMES, SPEED_PRESETS, VIEW_HEIGHT, VIEW_WIDTH, WIDTH, } from "./settings.js";
 import { initAudio, playPop, setAudioPaused } from "./sound.js";
 const SPEED_KEY = "gravity-bubble-speed";
 const STEP_MS = 1000 / FPS;
@@ -21,6 +21,8 @@ const bubbles = [];
 const bursts = [];
 let state = "menu";
 let score = 0;
+let health = MAX_HEALTH;
+let misses = 0;
 let spawnTimer = 0;
 let lastFrame = 0;
 let pointer = null;
@@ -60,9 +62,12 @@ function start() {
     bubbles.length = 0;
     bursts.length = 0;
     score = 0;
+    health = MAX_HEALTH;
+    misses = 0;
     spawnTimer = 0;
     pointer = null;
     menu.setScore(score);
+    menu.setHealth(health);
     setState("playing");
 }
 function cycleSpeed() {
@@ -180,6 +185,16 @@ function update(dt) {
         const bubble = bubbles[i];
         if (bubble.offscreen()) {
             bubbles.splice(i, 1);
+            misses += 1;
+            if (misses >= MISSES_PER_HEALTH) {
+                misses = 0;
+                health -= 1;
+                menu.setHealth(health);
+                if (health <= 0) {
+                    setState("gameover");
+                    return;
+                }
+            }
         }
     }
     updateBursts(bursts, dt);
@@ -193,7 +208,7 @@ function frame(now) {
     lastFrame = now;
     accumulator = Math.min(accumulator + elapsed, STEP_MS * MAX_FRAME_STEP);
     if (state === "playing") {
-        while (accumulator >= STEP_MS) {
+        while (accumulator >= STEP_MS && state === "playing") {
             update(1);
             accumulator -= STEP_MS;
         }
@@ -205,6 +220,7 @@ function frame(now) {
     requestAnimationFrame(frame);
 }
 menu.setScore(score);
+menu.setHealth(health);
 updateSpeedLabels();
 menu.show(state);
 requestAnimationFrame(frame);

@@ -11,6 +11,8 @@ import {
   MAX_BUBBLES,
   MAX_BURSTS,
   MAX_FRAME_STEP,
+  MAX_HEALTH,
+  MISSES_PER_HEALTH,
   POINTS_PER_CLICK,
   SPAWN_FRAMES,
   SPEED_PRESETS,
@@ -39,6 +41,8 @@ const bubbles: Bubble[] = [];
 const bursts: Burst[] = [];
 let state: State = "menu";
 let score = 0;
+let health = MAX_HEALTH;
+let misses = 0;
 let spawnTimer = 0;
 let lastFrame = 0;
 let pointer: Point | null = null;
@@ -83,9 +87,12 @@ function start(): void {
   bubbles.length = 0;
   bursts.length = 0;
   score = 0;
+  health = MAX_HEALTH;
+  misses = 0;
   spawnTimer = 0;
   pointer = null;
   menu.setScore(score);
+  menu.setHealth(health);
   setState("playing");
 }
 
@@ -212,6 +219,16 @@ function update(dt: number): void {
     const bubble = bubbles[i];
     if (bubble.offscreen()) {
       bubbles.splice(i, 1);
+      misses += 1;
+      if (misses >= MISSES_PER_HEALTH) {
+        misses = 0;
+        health -= 1;
+        menu.setHealth(health);
+        if (health <= 0) {
+          setState("gameover");
+          return;
+        }
+      }
     }
   }
   updateBursts(bursts, dt);
@@ -228,7 +245,7 @@ function frame(now: number): void {
   accumulator = Math.min(accumulator + elapsed, STEP_MS * MAX_FRAME_STEP);
 
   if (state === "playing") {
-    while (accumulator >= STEP_MS) {
+    while (accumulator >= STEP_MS && state === "playing") {
       update(1);
       accumulator -= STEP_MS;
     }
@@ -241,6 +258,7 @@ function frame(now: number): void {
 }
 
 menu.setScore(score);
+menu.setHealth(health);
 updateSpeedLabels();
 menu.show(state);
 requestAnimationFrame(frame);
