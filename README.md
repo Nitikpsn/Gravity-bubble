@@ -50,7 +50,7 @@
 
 ## Play
 
-**▶ [Play Gravity Bubble on itch.io](https://nitikpsn.itch.io/gravity-bubble)**
+** [Play Gravity Bubble on itch.io](https://nitikpsn.itch.io/gravity-bubble)**
 
 - No install and no download needed
 - Runs in the browser on desktop and mobile
@@ -89,8 +89,8 @@ Open the game, press **START**, and pop bubbles before they fall off the bottom 
 
 ## Credits
 
-- Built with TypeScript and Canvas plus Python and pygame
-- Web and desktop builds share the same rules and feel
+- ** [ inpiration this yt video ](https://youtu.be/YJ9aYpvIJzQ?si=T861bxZbspGTBLVd) **
+- gemani for physics
 - Licensed under the [MIT License](LICENSE)
 
-<p align="center"><strong>Made with ❤️ by Nitik Paswan</strong></p>
+<p align="center"><strong>Made with ♡ by Nitik</strong></p>
