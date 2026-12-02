@@ -46,7 +46,7 @@
 - Pop sounds are made at runtime with Web Audio
 - No audio files are needed
 - The banner is the only image file in the repo
-- The canvas renders at half size and scales up with crisp pixel edges
+- The canvas renders at half size and scales up with crisp pixel 
 
 ## Play
 
