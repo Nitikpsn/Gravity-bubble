@@ -4,7 +4,7 @@ import { createMenu } from "./menu.js";
 import { updateBubbles } from "./physics.js";
 import { css } from "./pixelart.js";
 import { BACKGROUND, DEFAULT_SPEED_INDEX, FPS, HEIGHT, MAX_BUBBLES, MAX_BURSTS, MAX_FRAME_STEP, MAX_HEALTH, MISSES_PER_HEALTH, POINTS_PER_CLICK, SPAWN_FRAMES, SPEED_PRESETS, VIEW_HEIGHT, VIEW_WIDTH, WIDTH, } from "./settings.js";
-import { initAudio, playPop, setAudioPaused } from "./sound.js";
+import { initAudio, playPop, setAudioPaused, startMusic, stopMusic } from "./sound.js";
 const SPEED_KEY = "gravity-bubble-speed";
 const STEP_MS = 1000 / FPS;
 function getContext(canvas) {
@@ -55,6 +55,12 @@ function setState(next) {
     }
     state = next;
     menu.show(next);
+    if (next === "playing") {
+        startMusic();
+    }
+    else if (next === "menu" || next === "gameover") {
+        stopMusic();
+    }
     setAudioPaused(next === "paused");
 }
 function start() {

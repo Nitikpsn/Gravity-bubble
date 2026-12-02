@@ -49,6 +49,9 @@ export const FLASH_LIFETIME = 10;
 export const POP_DURATION = 0.12;
 export const POP_VOLUME = 0.35;
 
+export const MUSIC_VOLUME = 0.18;
+export const MUSIC_BPM = 112;
+
 export type Color = readonly [number, number, number];
 export type Palette = readonly [Color, Color, Color];
 

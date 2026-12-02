@@ -20,7 +20,7 @@ import {
   VIEW_WIDTH,
   WIDTH,
 } from "./settings.js";
-import { initAudio, playPop, setAudioPaused } from "./sound.js";
+import { initAudio, playPop, setAudioPaused, startMusic, stopMusic } from "./sound.js";
 
 const SPEED_KEY = "gravity-bubble-speed";
 const STEP_MS = 1000 / FPS;
@@ -79,6 +79,11 @@ function setState(next: State): void {
   }
   state = next;
   menu.show(next);
+  if (next === "playing") {
+    startMusic();
+  } else if (next === "menu" || next === "gameover") {
+    stopMusic();
+  }
   setAudioPaused(next === "paused");
 }
 
