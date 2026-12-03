@@ -2,6 +2,10 @@
   <img src="Gravity%20Bubble%20Pixel%20Banner.png" alt="Gravity Bubble pixel-art banner" width="100%" />
 </p>
 
+<p align="right">
+  <img src="Gravity%20bubble.png" alt="Gravity Bubble mini zine" width="150" />
+</p>
+
 <h1 align="center">Gravity Bubble</h1>
 
 <p align="center">
@@ -9,6 +13,17 @@
 </p>
 
 ---
+
+## Screen
+
+| Start Menu | Gameplay |
+| :---: | :---: |
+| <img src="menu.png" alt="Gravity Bubble start menu with START and speed buttons" width="100%" /> | <img src="gameplay.png" alt="Gravity Bubble gameplay with falling bubbles, score, and health hearts" width="100%" /> |
+| <img src="pause.png" alt="Gravity Bubble pause menu with resume, restart, speed, and menu buttons" width="100%" /><br>**Pause Menu** | <img src="game-over.png" alt="Gravity Bubble game over screen with final score" width="100%" /><br>**Game Over** |
+
+## Description
+
+**Gravity Bubble** is a fast pick-up-and-play arcade game about popping bubbles before gravity drags them off the bottom of the screen Bubbles spawn at the top, drift sideways, bounce off each other, and keep falling, so the play area fills up quickly and every click counts.
 
 ## About
 
@@ -21,7 +36,7 @@
 - Desktop build uses Python and pygame inside the `py/` folder
 - Both builds are open source under the MIT license
 
-## Brief
+## about bubble
 
 - Bubbles spawn from the top and fall under gravity
 - They drift sideways and collide with each other
@@ -92,6 +107,9 @@ Open the game, press **START**, and pop bubbles before they fall off the bottom 
 - ** [ inpiration this yt video ](https://youtu.be/YJ9aYpvIJzQ?si=T861bxZbspGTBLVd) **
 - gemani for physics
 - Licensed under the [MIT License](LICENSE)
-- cHAt gpt made this banner ♡
+- cHAt gpt made this banner 
+- quilbot for better readme grammer 
+- canva for zine art 
+
 
 <p align="center"><strong>Made with ♡ by Nitik</strong></p>
